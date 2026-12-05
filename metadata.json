@@ -1,0 +1,6 @@
+{
+  "name": "Swiggy SmartPlan",
+  "description": "AI-powered autonomous meal planning, nutrition diversity insights, campus batched delivery, and phased development blueprint with Swiggy mobile themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
