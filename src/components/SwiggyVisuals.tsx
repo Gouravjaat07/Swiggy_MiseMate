@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { UtensilsCrossed } from 'lucide-react';
 import { MenuItem } from '../domain/types';
+import dalRiceBowlImg from '../assets/images/dish_dal_rice_bowl_1796455058205.jpg';
+import masalaDosaImg from '../assets/images/dish_masala_dosa_1796455059868.jpg';
+import phulkaThaliImg from '../assets/images/dish_phulka_thali_1796455060027.jpg';
+import vegBiryaniImg from '../assets/images/dish_veg_biryani_1796455060354.jpg';
+import idliSambarImg from '../assets/images/dish_idli_sambar_1796455060303.jpg';
+import chanaWrapImg from '../assets/images/dish_chana_wrap_1796455061617.jpg';
 
 export function SwiggyMark({ className = 'w-7 h-7' }: { className?: string }) {
   return (
@@ -58,15 +64,15 @@ export function SimulatedRibbon({ compact = false }: { compact?: boolean }) {
 }
 
 const DISH_IMAGE_MAP: Record<MenuItem['dishKind'], string> = {
-  bowl: '/src/assets/images/dish_dal_rice_bowl_1796455058205.jpg',
-  dosa: '/src/assets/images/dish_masala_dosa_1796455059868.jpg',
-  roti: '/src/assets/images/dish_phulka_thali_1796455060027.jpg',
-  thali: '/src/assets/images/dish_phulka_thali_1796455060027.jpg',
-  biryani: '/src/assets/images/dish_veg_biryani_1796455060354.jpg',
-  idli: '/src/assets/images/dish_idli_sambar_1796455060303.jpg',
-  wrap: '/src/assets/images/dish_chana_wrap_1796455061617.jpg',
-  sandwich: '/src/assets/images/dish_chana_wrap_1796455061617.jpg',
-  wok: '/src/assets/images/dish_veg_biryani_1796455060354.jpg',
+  bowl: dalRiceBowlImg,
+  dosa: masalaDosaImg,
+  roti: phulkaThaliImg,
+  thali: phulkaThaliImg,
+  biryani: vegBiryaniImg,
+  idli: idliSambarImg,
+  wrap: chanaWrapImg,
+  sandwich: chanaWrapImg,
+  wok: vegBiryaniImg,
 };
 
 export function DishThumb({
