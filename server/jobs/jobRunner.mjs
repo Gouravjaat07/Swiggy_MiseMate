@@ -46,15 +46,23 @@ export async function runOutboxCycle({ owner, limit }) {
   const now = new Date();
   const leaseUntil = new Date(now.getTime() + config.workerLeaseMs);
   const candidates = await OutboxEvent.find({
-    state: 'PENDING',
-    nextAttemptAt: { $lte: now },
+    $or: [
+      { state: 'PENDING', nextAttemptAt: { $lte: now } },
+      { state: 'PROCESSING', $or: [{ leaseUntil: { $lte: now } }, { leaseUntil: null }, { leaseUntil: { $exists: false } }] },
+    ],
   }).sort({ createdAt: 1 }).limit(limit).select('_id').lean().exec();
 
   const stats = { claimed: 0, processed: 0, retried: 0, dead: 0 };
   for (const c of candidates) {
     // eslint-disable-next-line no-await-in-loop
     const evt = await OutboxEvent.findOneAndUpdate(
-      { _id: c._id, state: 'PENDING', $or: [{ leaseOwner: null }, { leaseUntil: { $lte: now } }, { leaseUntil: null }] },
+      {
+        _id: c._id,
+        $or: [
+          { state: 'PENDING', nextAttemptAt: { $lte: now }, $or: [{ leaseOwner: null }, { leaseUntil: { $lte: now } }, { leaseUntil: null }] },
+          { state: 'PROCESSING', $or: [{ leaseUntil: { $lte: now } }, { leaseUntil: null }, { leaseUntil: { $exists: false } }] },
+        ],
+      },
       { $set: { state: 'PROCESSING', leaseOwner: owner, leaseUntil } },
       { returnDocument: 'after' },
     ).exec();
