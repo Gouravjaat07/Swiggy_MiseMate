@@ -48,13 +48,43 @@ one MongoDB Atlas database.** Render (`render.yaml`) and Docker
   `APP_ORIGIN` + `CORS_ORIGINS` (exact https origin), `OPENAI_API_KEY`
   (only needed for custom-language translation beyond the 7 bundled locales).
 
-### Worker host
+### Worker host (recommended paid topology)
 
 - Same repo/image, start `npm run worker`, same `MONGODB_URI`/`MONGODB_DB_NAME`.
 - `WORKER_ENABLED=true` (the worker refuses to start otherwise in prod).
-- Exactly one worker deployment: job leasing prevents duplicate execution,
-  but two schedulers double polling load. The host must keep it always-on
-  (Render Background Worker, not a cron job) or Auto-Order stalls.
+- Use exactly one always-on worker deployment. MongoDB leases protect job
+  claims, but multiple continuous workers add polling load and may contend.
+- Render Background Workers require a paid compute instance.
+
+### No-card scheduled fallback (best-effort, not real-time)
+
+For a small demo on a Render Free Web Service, the repository also supports
+an optional authenticated HTTP-triggered batch runner:
+
+- Keep `WORKER_ENABLED=false` on the Web Service. Do not start the continuous
+  `npm run worker` loop inside the API process.
+- Set `WORKER_TRIGGER_SECRET` (at least 32 random characters) on the Render
+  Web Service. Never put it in Git or expose it as a `VITE_*` variable.
+- Add the exact same value as the GitHub repository Actions secret named
+  `WORKER_TRIGGER_SECRET`.
+- `.github/workflows/scheduled-worker.yml` calls
+  `POST /internal/worker/run` every 20 minutes and supports manual
+  `workflow_dispatch`. The endpoint runs one bounded batch (default two jobs
+  plus up to four outbox events) using the existing handlers, DB leases and
+  retry/dead-letter policy. GitHub Actions concurrency prevents overlapping
+  scheduled runs; the endpoint also rejects overlapping cycles within one
+  API process.
+- GitHub Actions does not receive the MongoDB URI. It only holds the trigger
+  secret; MongoDB stays connected from Render.
+- Render Free Services sleep after inactivity. The first scheduled request
+  may incur a cold start, and the 20-minute schedule means jobs/outbox events
+  can be processed late (roughly up to one schedule interval plus cold start).
+  GitHub scheduled workflows can also be delayed. This is for demos and
+  low-volume best-effort processing only—not production-critical timing,
+  payment settlement, or a substitute for an always-on worker.
+- To disable it, remove/disable the GitHub workflow and remove
+  `WORKER_TRIGGER_SECRET` from Render. The normal always-on worker path
+  remains available unchanged when paid hosting is possible.
 
 ### HTTPS / custom domain
 
