@@ -1,0 +1,47 @@
+name: Scheduled worker batches
+
+on:
+  # A 20-minute cadence lets a Render Free Web Service go idle between batches.
+  # Jobs can therefore run later than their exact dueAt time; this is not an
+  # always-on or real-time worker.
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swiggy-misemate-scheduled-worker
+  cancel-in-progress: false
+
+jobs:
+  process-due-work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger one bounded worker batch on Render
+        env:
+          WORKER_TRIGGER_SECRET: ${{ secrets.WORKER_TRIGGER_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${WORKER_TRIGGER_SECRET}" ]]; then
+            echo "::error::Add WORKER_TRIGGER_SECRET in repository Actions secrets."
+            exit 1
+          fi
+
+          curl \
+            --fail-with-body \
+            --silent \
+            --show-error \
+            --request POST \
+            --header "Authorization: Bearer ${WORKER_TRIGGER_SECRET}" \
+            --header "Accept: application/json" \
+            --connect-timeout 30 \
+            --max-time 270 \
+            --retry 3 \
+            --retry-delay 10 \
+            --retry-max-time 240 \
+            --retry-all-errors \
+            "https://swiggy-misemate-api.onrender.com/internal/worker/run"
