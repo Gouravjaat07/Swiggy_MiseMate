@@ -52,7 +52,7 @@ export async function runOutboxCycle({ owner, limit }) {
     ],
   }).sort({ createdAt: 1 }).limit(limit).select('_id').lean().exec();
 
-  const stats = { claimed: 0, processed: 0, retried: 0, dead: 0 };
+  const stats = { claimed: 0, processed: 0, retried: 0, dead: 0, blocked: 0 };
   for (const c of candidates) {
     // eslint-disable-next-line no-await-in-loop
     const evt = await OutboxEvent.findOneAndUpdate(
@@ -75,17 +75,18 @@ export async function runOutboxCycle({ owner, limit }) {
         await h(evt);
       }
       // eslint-disable-next-line no-await-in-loop
-      await OutboxEvent.updateOne(
+      const completed = await OutboxEvent.updateOne(
         { _id: evt._id, state: 'PROCESSING', leaseOwner: owner },
         { $set: { state: 'PROCESSED', processedAt: new Date(), leaseOwner: null, leaseUntil: null } },
       ).exec();
-      stats.processed += 1;
+      if (completed.modifiedCount > 0) stats.processed += 1;
+      else stats.blocked += 1; // lease was reclaimed before this worker could finalize
     } catch (err) {
       const attempts = (evt.attempts || 0) + 1;
       const retryable = isRetryableError(err) && attempts < config.workerMaxAttempts;
       // eslint-disable-next-line no-await-in-loop
-      await OutboxEvent.updateOne(
-        { _id: evt._id },
+      const failed = await OutboxEvent.updateOne(
+        { _id: evt._id, state: 'PROCESSING', leaseOwner: owner },
         {
           $set: {
             state: retryable ? 'PENDING' : 'DEAD',
@@ -96,7 +97,8 @@ export async function runOutboxCycle({ owner, limit }) {
           },
         },
       ).exec();
-      if (retryable) stats.retried += 1;
+      if (failed.modifiedCount === 0) stats.blocked += 1;
+      else if (retryable) stats.retried += 1;
       else stats.dead += 1;
     }
   }
