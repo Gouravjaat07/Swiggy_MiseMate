@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
 import { requestId } from './middleware/requestId.mjs';
 import { notFound, errorHandler } from './middleware/errorHandler.mjs';
 import { v1Router } from './http/routes/index.mjs';
@@ -11,6 +12,7 @@ import { translateLanguage, safeTranslationError } from './translationService.mj
 import { isDbConnected } from './shared/db/connect.mjs';
 import { logger } from './shared/logger/logger.mjs';
 import { config } from './config/env.mjs';
+import { isAuthorizedWorkerTrigger } from './jobs/workerTrigger.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -121,6 +123,36 @@ export function createApp() {
   app.get('/readyz', (_req, res) => {
     const db = isDbConnected();
     res.status(db ? 200 : 503).json({ status: db ? 'ready' : 'degraded', db, translation: 'ok' });
+  });
+
+  // Optional no-card scheduler: GitHub Actions calls this bounded, secret-protected
+  // endpoint. No database credentials leave Render; job and outbox leases remain
+  // the source of truth for safe claims and retries.
+  app.post('/internal/worker/run', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!config.workerTriggerSecret || config.workerTriggerSecret.length < 32) {
+      return res.status(503).json({ error: 'worker_trigger_not_configured' });
+    }
+    if (!isAuthorizedWorkerTrigger(req.get('authorization'), config.workerTriggerSecret)) {
+      return res.status(401).json({ error: 'unauthorized' });
+    }
+    if (!isDbConnected()) {
+      return res.status(503).json({ error: 'database_unavailable', retryable: true });
+    }
+    try {
+      const { runWorkerCycle } = await import('./jobs/workerRuntime.mjs');
+      const result = await runWorkerCycle({
+        owner: `scheduled-${randomUUID()}`,
+        limit: config.workerTriggerBatchLimit,
+      });
+      return res.status(200).json({ status: 'completed', ...result });
+    } catch (err) {
+      if (err?.code === 'WORKER_CYCLE_BUSY') {
+        return res.status(409).json({ error: 'worker_cycle_busy', retryable: true });
+      }
+      logger.error({ err: err?.message, code: err?.code }, 'scheduled worker cycle failed');
+      return res.status(500).json({ error: 'worker_cycle_failed', retryable: true });
+    }
   });
 
   // Preserved legacy translation route + versioned alias.
