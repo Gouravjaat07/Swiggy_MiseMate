@@ -1,0 +1,19 @@
+// Shared domain constants used across backend modules.
+export const ROLES = Object.freeze({ STUDENT: 'STUDENT', ADMIN: 'ADMIN' });
+export const USER_STATUSES = Object.freeze({ ACTIVE: 'ACTIVE', DISABLED: 'DISABLED', DELETED: 'DELETED' });
+export const DIET_TYPES = Object.freeze(['VEG', 'VEGAN', 'EGGETARIAN', 'NON_VEG', 'JAIN']);
+export const MEAL_TYPES = Object.freeze(['BREAKFAST', 'LUNCH', 'EVENING', 'DINNER', 'LATE_NIGHT']);
+export const NUTRITION_QUALITIES = Object.freeze(['MEASURED', 'ESTIMATED', 'RESTAURANT_DECLARED', 'UNKNOWN']);
+export const ALLERGEN_SOURCES = Object.freeze(['VERIFIED', 'RESTAURANT_DECLARED', 'ESTIMATED', 'UNKNOWN']);
+export const PLAN_PERIODS = Object.freeze({ WEEK: 'WEEK', MONTH: 'MONTH' });
+export const PLAN_STATES = Object.freeze(['DRAFT', 'APPROVED', 'SUPERSEDED', 'PAUSED', 'ARCHIVED']);
+export const VERSION_STATES = Object.freeze(['DRAFT', 'APPROVED', 'SUPERSEDED', 'REJECTED']);
+export const PLAN_SOURCES = Object.freeze(['USER', 'SYSTEM', 'NUTRITION_AGENT']);
+export const MEAL_STATUSES = Object.freeze(['PLANNED', 'SKIPPED', 'LOCKED', 'CANCELLED']);
+export const CONSENT_PURPOSES = Object.freeze(['TERMS_PRIVACY', 'MEAL_PERSONALIZATION', 'CUSTOM_LANGUAGE']);
+export const RECOMMENDATION_STATUSES = Object.freeze(['PENDING', 'APPLIED', 'DISMISSED', 'EXPIRED']);
+export const MEALLOG_SOURCES = Object.freeze(['SELF_REPORTED', 'USER_CORRECTED']);
+export const SPICE_LEVELS = Object.freeze(['MILD', 'MEDIUM', 'SPICY', 'ANY']);
+export const MAX_PAGE_LIMIT = 100;
+export const DEFAULT_PAGE_LIMIT = 20;
+export const MONEY_POLICY_MAX_PAISA = 100_000_000; // 10,00,000 INR cap per budget field

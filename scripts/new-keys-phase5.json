@@ -1,0 +1,4 @@
+{
+    "checkout.slotMismatch": "These items are not served for the selected slot: {items}",
+    "success.groupOrders": "{count} restaurant orders confirmed"
+}

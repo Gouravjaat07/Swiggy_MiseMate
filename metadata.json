@@ -1,6 +1,6 @@
 {
-  "name": "Swiggy SmartPlan",
-  "description": "AI-powered autonomous meal planning, nutrition diversity insights, campus batched delivery, and phased development blueprint with Swiggy mobile themes.",
+  "name": "Swiggy MiseMate",
+  "description": "Meal planning, nutrition insights, campus delivery, and custom-language support with local dictionaries for built-in languages.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_OPENAI_API"]
 }

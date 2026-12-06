@@ -1,12 +1,6 @@
-import React, { useState } from 'react';
-import { UtensilsCrossed } from 'lucide-react';
-import { MenuItem } from '../domain/types';
-import dalRiceBowlImg from '../assets/images/dish_dal_rice_bowl_1796455058205.jpg';
-import masalaDosaImg from '../assets/images/dish_masala_dosa_1796455059868.jpg';
-import phulkaThaliImg from '../assets/images/dish_phulka_thali_1796455060027.jpg';
-import vegBiryaniImg from '../assets/images/dish_veg_biryani_1796455060354.jpg';
-import idliSambarImg from '../assets/images/dish_idli_sambar_1796455060303.jpg';
-import chanaWrapImg from '../assets/images/dish_chana_wrap_1796455061617.jpg';
+import React from 'react';
+import { FoodImage } from '../app/ui';
+import { useTranslation } from '../i18n/useTranslation';
 
 export function SwiggyMark({ className = 'w-7 h-7' }: { className?: string }) {
   return (
@@ -25,13 +19,15 @@ export function SwiggyMark({ className = 'w-7 h-7' }: { className?: string }) {
 }
 
 export function VegMark({ veg }: { veg: boolean }) {
+  const { t } = useTranslation();
+  const label = veg ? t('common.vegetarian') : t('common.nonVegetarian');
   return (
     <span
       className={`inline-flex items-center justify-center w-4 h-4 rounded-[3px] border shrink-0 ${
         veg ? 'border-[#1BA672]' : 'border-[#D92D20]'
       }`}
-      title={veg ? 'Veg' : 'Non-Veg / Egg'}
-      aria-label={veg ? 'Vegetarian' : 'Non-Vegetarian'}
+      title={label}
+      aria-label={label}
     >
       {veg ? (
         <span className="w-2 h-2 rounded-full bg-[#1BA672]" />
@@ -45,6 +41,7 @@ export function VegMark({ veg }: { veg: boolean }) {
 }
 
 export function SimulatedRibbon({ compact = false }: { compact?: boolean }) {
+  const { t } = useTranslation();
   return (
     <div
       className={`flex items-center gap-2 rounded-xl border border-[#FC8019]/30 bg-[#FFF4EB] text-[#9A4204] ${
@@ -58,51 +55,26 @@ export function SimulatedRibbon({ compact = false }: { compact?: boolean }) {
       <span aria-hidden="true" className="text-[#FC8019]">
         ·
       </span>
-      <span>Demo mode — no real orders or charges</span>
+      <span>{t('orders.demoLabel')}</span>
     </div>
   );
 }
 
-const DISH_IMAGE_MAP: Record<MenuItem['dishKind'], string> = {
-  bowl: dalRiceBowlImg,
-  dosa: masalaDosaImg,
-  roti: phulkaThaliImg,
-  thali: phulkaThaliImg,
-  biryani: vegBiryaniImg,
-  idli: idliSambarImg,
-  wrap: chanaWrapImg,
-  sandwich: chanaWrapImg,
-  wok: vegBiryaniImg,
-};
-
 export function DishThumb({
-  kind,
-  alt = 'Prepared Indian dish',
+  seedKey,
+  alt,
   className = 'w-14 h-14',
 }: {
-  kind: MenuItem['dishKind'];
+  seedKey?: string | null;
   alt?: string;
   className?: string;
 }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const src = DISH_IMAGE_MAP[kind];
-
+  const { t } = useTranslation();
   return (
     <div
-      className={`rounded-xl shrink-0 overflow-hidden bg-[#FFF4EB] border border-black/5 flex items-center justify-center ${className}`}
+      className={`rounded-xl shrink-0 overflow-hidden bg-[#FFF4EB] border border-black/5 ${className}`}
     >
-      {!imgFailed ? (
-        <img
-          src={src}
-          alt={alt}
-          referrerPolicy="no-referrer"
-          loading="lazy"
-          onError={() => setImgFailed(true)}
-          className="w-full h-full object-cover"
-        />
-      ) : (
-        <UtensilsCrossed className="w-5 h-5 text-[#FC8019]" aria-hidden="true" />
-      )}
+      <FoodImage name={alt ?? t('dish.defaultAlt')} seedKey={seedKey} className="w-full h-full" />
     </div>
   );
 }

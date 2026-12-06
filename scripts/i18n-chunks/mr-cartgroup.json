@@ -1,0 +1,5 @@
+{
+    "cart.removeRestaurant": "रेस्टॉरंट काढा",
+    "cart.removeRestaurantTitle": "{name} च्या वस्तू काढायच्या?",
+    "cart.removeRestaurantBody": "याने {name} मधली प्रत्येक वस्तू निघून जाईल."
+}

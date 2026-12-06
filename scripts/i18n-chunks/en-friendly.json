@@ -1,0 +1,17 @@
+{
+    "plan.draft": "Your meal plan",
+    "plan.saved": "Your active meal plan",
+    "plan.draftChanges": "{count} unsaved changes · {amount}",
+    "plan.noChanges": "No unsaved changes",
+    "plan.approveVersion": "Save & activate plan",
+    "toast.draftReady": "Meal plan ready — review and save",
+    "toast.draftDiscarded": "Changes discarded — restored your active plan",
+    "plan.approve": "Save & activate plan",
+    "plan.discard": "Discard changes",
+    "plan.discardButton": "Discard changes",
+    "plan.validate": "Check my meal plan",
+    "plan.draftValid": "Budget, diet, and allergy checks passed. Save and activate when ready.",
+    "plan.draftInvalid": "Fix the issues below before saving.",
+    "plan.approving": "Saving…",
+    "toast.planApproved": "Your meal plan is now active."
+}

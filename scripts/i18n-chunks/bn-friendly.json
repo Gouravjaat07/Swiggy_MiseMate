@@ -1,0 +1,17 @@
+{
+    "plan.draft": "আপনার মিল প্ল্যান",
+    "plan.saved": "আপনার চালু মিল প্ল্যান",
+    "plan.draftChanges": "{count} অসংরক্ষিত বদল · {amount}",
+    "plan.noChanges": "কোনও অসংরক্ষিত বদল নেই",
+    "plan.approveVersion": "সেভ করে চালু করুন",
+    "toast.draftReady": "মিল প্ল্যান তৈরি — দেখে সেভ করুন",
+    "toast.draftDiscarded": "বদল সরানো হল — চালু প্ল্যান ফিরেছে",
+    "plan.approve": "সেভ করে চালু করুন",
+    "plan.discard": "বদল সরান",
+    "plan.discardButton": "বদল সরান",
+    "plan.validate": "আমার মিল প্ল্যান দেখুন",
+    "plan.draftValid": "বাজেট, ডায়েট ও অ্যালার্জি পরীক্ষা পাস। তৈরি হলে সেভ করে চালু করুন।",
+    "plan.draftInvalid": "সেভ করার আগে নিচের সমস্যাগুলো ঠিক করুন।",
+    "plan.approving": "সেভ হচ্ছে…",
+    "toast.planApproved": "আপনার মিল প্ল্যান এখন চালু।"
+}

@@ -4,5 +4,14 @@ dist/
 coverage/
 .DS_Store
 *.log
+
+# Environment secrets
 .env*
 !.env.example
+
+# Temporary files
+.tmp/
+
+# Test artifacts
+test-results/
+playwright-report/

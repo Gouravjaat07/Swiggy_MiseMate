@@ -1,0 +1,4 @@
+{
+    "checkout.slotMismatch": "এই জিনিস স্লটে পাওয়া যায় না: {items}",
+    "success.groupOrders": "{count} রেস্তোরাঁ অর্ডার নিশ্চিত"
+}

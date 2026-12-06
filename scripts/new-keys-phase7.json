@@ -1,0 +1,10 @@
+{
+    "track.recenter": "Recenter on courier",
+    "track.fitRoute": "Fit route",
+    "track.fullscreen": "Fullscreen",
+    "track.demoCourier": "Demo delivery partner — simulated",
+    "track.demoRoute": "Demo route — not road-accurate",
+    "track.mapUnavailable": "Map is unavailable right now.",
+    "track.demoDestination": "Demo destination (campus area)",
+    "track.tilesDown": "Map tiles are not loading. Check your connection."
+}

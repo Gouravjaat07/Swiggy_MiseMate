@@ -1,0 +1,10 @@
+{
+    "track.recenter": "কুরিয়ারে আনুন",
+    "track.fitRoute": "রুট দেখান",
+    "track.fullscreen": "পূর্ণ স্ক্রিন",
+    "track.demoCourier": "ডেমো ডেলিভারি সঙ্গী — নকল",
+    "track.demoRoute": "ডেমো রুট — রাস্তা-নির্ভুল নয়",
+    "track.mapUnavailable": "মানচিত্র এখন পাওয়া যাচ্ছে না।",
+    "track.demoDestination": "ডেমো গন্তব্য (ক্যাম্পাস এলাকা)",
+    "track.tilesDown": "মানচিত্রের টাইল লোড হচ্ছে না। সংযোগ দেখুন।"
+}

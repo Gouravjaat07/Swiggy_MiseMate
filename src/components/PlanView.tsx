@@ -16,8 +16,25 @@ import {
   PlanValidationResult,
   StudentPersona,
 } from '../domain/types';
-import { formatInr, validatePlan } from '../domain/planner';
+import { validatePlan } from '../domain/planner';
+import { formatInr } from '../app/format';
 import { DishThumb, VegMark } from './SwiggyVisuals';
+import { MealTimeEditor } from './MealTimeEditor';
+import { useTranslation } from '../i18n/useTranslation';
+import type { MealType } from '../domain/types';
+import type { TranslationKey } from '../i18n/types';
+
+const MEAL_KEYS: Record<MealType, TranslationKey> = {
+  BREAKFAST: 'meal.breakfast', LUNCH: 'meal.lunch', EVENING: 'meal.evening', DINNER: 'meal.dinner', LATE_NIGHT: 'meal.lateNight',
+};
+
+export interface ServerValidationView {
+  ok: boolean;
+  violations: Array<{ mealSlotId: string; code: string; message: string }>;
+  warnings: Array<{ mealSlotId: string; code: string; message: string }>;
+  totalPaise: number;
+  avgPerMealPaise: number;
+}
 
 interface PlanViewProps {
   persona: StudentPersona;
@@ -33,12 +50,17 @@ interface PlanViewProps {
   onApproveDraft: () => void;
   onDiscardDraft: () => void;
   onReplaceMeal: (mealId: string, newItemId: string) => void;
+  onChangeMealTime?: (mealId: string, time: string, applyToAll: boolean) => Promise<boolean>;
   onSkipMeal: (mealId: string) => void;
   onRestoreMeal: (mealId: string) => void;
   onCopyMondayToWeek: () => void;
   onTogglePausePlan: () => void;
   onToggleAutoOrder: () => void;
   onNavigateOrders: () => void;
+  periodType?: 'WEEK' | 'MONTH';
+  periodBudgetPaise?: number;
+  serverValidation?: ServerValidationView | null;
+  onValidate?: () => void;
 }
 
 export function PlanView({
@@ -55,45 +77,74 @@ export function PlanView({
   onApproveDraft,
   onDiscardDraft,
   onReplaceMeal,
+  onChangeMealTime,
   onSkipMeal,
   onRestoreMeal,
   onCopyMondayToWeek,
   onTogglePausePlan,
   onToggleAutoOrder,
   onNavigateOrders,
+  periodType,
+  periodBudgetPaise,
+  serverValidation,
+  onValidate,
 }: PlanViewProps) {
+  const { t, language } = useTranslation();
   const [selectedDay, setSelectedDay] = useState<number>(4);
   const [editingMealId, setEditingMealId] = useState<string | null>(null);
+  const [timeFor, setTimeFor] = useState<string | null>(null);
   const [dietFilter, setDietFilter] = useState<'ALL' | 'SAFE_ONLY' | 'POLICY_TEST'>('ALL');
 
   const activeMeals = draftMeals ?? approvedMeals;
-  const validation: PlanValidationResult = useMemo(
+  const localValidation: PlanValidationResult = useMemo(
     () => validatePlan(activeMeals, catalog, persona),
     [activeMeals, catalog, persona]
   );
+  // The backend is authoritative: prefer server validation when the connected
+  // app provides it; the local rules remain as an offline/UI fallback.
+  const validation: PlanValidationResult = useMemo(() => {
+    if (!serverValidation) return localValidation;
+    return {
+      ok: serverValidation.ok,
+      violations: serverValidation.violations.map((v) => ({ mealId: v.mealSlotId, code: 'ITEM_UNAVAILABLE' as const, message: v.message })),
+      totalWeeklyPaise: serverValidation.totalPaise,
+      avgPerMealPaise: serverValidation.avgPerMealPaise,
+    };
+  }, [serverValidation, localValidation]);
+  const serverWarnings = serverValidation?.warnings ?? [];
 
   const approvedCostPaise = useMemo(
     () => validatePlan(approvedMeals, catalog, persona).totalWeeklyPaise,
     [approvedMeals, catalog, persona]
   );
 
-  const dayMeta = [
-    { idx: 0, label: 'Mon', dateNum: '30' },
-    { idx: 1, label: 'Tue', dateNum: '01' },
-    { idx: 2, label: 'Wed', dateNum: '02' },
-    { idx: 3, label: 'Thu', dateNum: '03' },
-    { idx: 4, label: 'Fri', dateNum: '04' },
-    { idx: 5, label: 'Sat', dateNum: '05' },
-    { idx: 6, label: 'Sun', dateNum: '06' },
-  ];
+  // Day tabs follow the actual plan dates (week or month), never fixed demo dates.
+  const dayMeta = useMemo(() => {
+    const byIndex = new Map<number, string>();
+    for (const m of activeMeals) {
+      if (!byIndex.has(m.dayIndex)) byIndex.set(m.dayIndex, m.istDate);
+    }
+    const fmt = new Intl.DateTimeFormat(language.locale, { weekday: 'short', timeZone: 'UTC' });
+    return [...byIndex.entries()]
+      .sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([idx, istDate]) => ({
+        idx,
+        label: (() => { try { return fmt.format(new Date(`${istDate}T12:00:00Z`)); } catch { return istDate; } })(),
+        dateNum: istDate.slice(8, 10),
+      }));
+  }, [activeMeals, language.locale]);
 
-  const selectedDayMeals = activeMeals.filter((m) => m.dayIndex === selectedDay);
+  const effectiveDay = dayMeta.some((d) => d.idx === selectedDay) ? selectedDay : (dayMeta[0]?.idx ?? 0);
+  const selectedDayMeals = activeMeals.filter((m) => m.dayIndex === effectiveDay);
   const editingMeal = activeMeals.find((m) => m.id === editingMealId) ?? null;
 
   const changedCount = useMemo(() => {
     if (!draftMeals) return 0;
     return draftMeals.filter((dm, i) => dm.menuItemId !== approvedMeals[i]?.menuItemId).length;
   }, [draftMeals, approvedMeals]);
+  const changesLabel = changedCount === 0
+    ? t('plan.noChanges')
+    : t('plan.draftChanges', { count: changedCount, amount: formatInr(validation.totalWeeklyPaise - approvedCostPaise, true) });
 
   const filteredCatalog = useMemo(() => {
     if (!editingMeal) return [];
@@ -126,23 +177,25 @@ export function PlanView({
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs text-[#686B78]">
               <span className="font-semibold text-[#171A29]">
-                {draftMeals ? `Draft v${approvedVersion + 1}` : `Saved Plan v${approvedVersion}`}
+                {draftMeals ? t('plan.draft') : t('plan.saved')}
               </span>
               <span aria-hidden="true">·</span>
               <span className={planPaused ? 'text-[#D97706] font-semibold' : 'text-[#1BA672] font-semibold'}>
-                {planPaused ? 'Paused' : 'Active'}
+                {planPaused ? t('common.paused') : t('common.active')}
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#171A29]">Weekly Meal Plan</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-[#171A29]">{t('plan.title')}</h1>
             <p className="text-sm text-[#535665] tabular-nums">
               <span
                 className={`font-mono font-semibold ${
-                  validation.totalWeeklyPaise > persona.weeklyBudgetPaise ? 'text-[#D92D20]' : 'text-[#171A29]'
+                  validation.totalWeeklyPaise > (periodBudgetPaise ?? persona.weeklyBudgetPaise) ? 'text-[#D92D20]' : 'text-[#171A29]'
                 }`}
               >
                 {formatInr(validation.totalWeeklyPaise)}
               </span>{' '}
-              of {formatInr(persona.weeklyBudgetPaise)} weekly cap · {formatInr(validation.avgPerMealPaise)}/meal avg
+              {periodType === 'MONTH'
+                ? t('plan.monthlySummary', { spent: formatInr(validation.totalWeeklyPaise), amount: formatInr(periodBudgetPaise ?? persona.monthlyBudgetPaise), average: formatInr(validation.avgPerMealPaise) })
+                : t('plan.weeklySummary', { spent: formatInr(validation.totalWeeklyPaise), amount: formatInr(periodBudgetPaise ?? persona.weeklyBudgetPaise), average: formatInr(validation.avgPerMealPaise) })}
             </p>
           </div>
 
@@ -153,7 +206,7 @@ export function PlanView({
               className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#FC8019] hover:bg-[#E56E0C] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
-              Generate AI Plan
+              {t('plan.generate')}
             </button>
             <button
               type="button"
@@ -161,15 +214,25 @@ export function PlanView({
               className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-xs font-semibold text-[#171A29] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
-              Copy Mon
+              {t('plan.copyMon')}
             </button>
+            {onValidate && (
+              <button
+                type="button"
+                onClick={onValidate}
+                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-xs font-semibold text-[#171A29] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {t('plan.validate')}
+              </button>
+            )}
             <button
               type="button"
               onClick={onTogglePausePlan}
               className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-slate-300 text-xs font-semibold text-[#171A29] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
             >
               {planPaused ? <PlayCircle className="w-4 h-4 text-[#1BA672]" /> : <PauseCircle className="w-4 h-4 text-[#D97706]" />}
-              {planPaused ? 'Resume' : 'Pause'}
+              {planPaused ? t('plan.resume') : t('plan.pause')}
             </button>
           </div>
         </div>
@@ -177,12 +240,12 @@ export function PlanView({
         {/* Auto-Order Strip */}
         <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="text-xs text-[#535665]">
-            <strong className="text-[#171A29]">Auto-Order:</strong>{' '}
+            <strong className="text-[#171A29]">{t('plan.autoOrder')}</strong>{' '}
             {autoOrderActive
-              ? 'On — meals order automatically 45 min before delivery.'
+              ? t('plan.autoOnDescription')
               : mandateState === 'ACTIVE'
-                ? 'Ready to turn on.'
-                : 'Turn on Auto-Pay first to enable automatic ordering.'}
+                ? t('plan.readyToTurnOn')
+                : t('plan.turnOnPayFirst')}
           </div>
           {mandateState === 'ACTIVE' ? (
             <button
@@ -194,7 +257,7 @@ export function PlanView({
                   : 'bg-[#171A29] text-white hover:bg-[#282C3F]'
               }`}
             >
-              {autoOrderActive ? 'Auto-Order On' : 'Turn On Auto-Order'}
+              {autoOrderActive ? t('plan.autoOrderOn') : t('plan.turnOnAutoOrder')}
             </button>
           ) : (
             <button
@@ -202,7 +265,7 @@ export function PlanView({
               onClick={onNavigateOrders}
               className="min-h-[40px] px-4 py-1.5 rounded-xl bg-[#FFF4EB] text-[#C25305] hover:bg-[#FDE6D2] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Set Up Auto-Pay
+              {t('plan.setupAutoPay')}
             </button>
           )}
         </div>
@@ -211,7 +274,7 @@ export function PlanView({
       {/* Draft Approval Banner */}
       {draftMeals && (
         <section
-          aria-label="Draft schedule version diff"
+          aria-label={changesLabel}
           className={`rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
             validation.ok
               ? 'bg-[#FFF4EB] border-[#FC8019]/40'
@@ -226,16 +289,13 @@ export function PlanView({
                 <ShieldAlert className="w-4 h-4 text-[#D92D20] shrink-0" />
               )}
               <span>
-                Draft v{approvedVersion + 1} · {changedCount} change{changedCount === 1 ? '' : 's'} ·{' '}
-                <span className="font-mono tabular-nums">
-                  {formatInr(validation.totalWeeklyPaise - approvedCostPaise, true)}
-                </span>
+                {changesLabel}
               </span>
             </div>
             <p className="text-xs text-[#535665]">
               {validation.ok
-                ? 'Budget, diet, and allergy checks passed. Approve to save.'
-                : 'Fix the issues below before saving this draft.'}
+                ? t('plan.draftValid')
+                : t('plan.draftInvalid')}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -244,7 +304,7 @@ export function PlanView({
               onClick={onDiscardDraft}
               className="min-h-[42px] px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#171A29] hover:bg-slate-50 cursor-pointer"
             >
-              Discard
+              {t('plan.discardButton')}
             </button>
             <button
               type="button"
@@ -252,7 +312,7 @@ export function PlanView({
               onClick={onApproveDraft}
               className="min-h-[42px] px-4 py-2 rounded-xl bg-[#1BA672] hover:bg-[#158A5E] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
             >
-              Approve v{approvedVersion + 1}
+              {t('plan.approveVersion')}
             </button>
           </div>
         </section>
@@ -266,7 +326,7 @@ export function PlanView({
         >
           <div className="flex items-center gap-2 text-sm font-bold text-[#D92D20]">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>Plan Checks Failed ({validation.violations.length})</span>
+            <span>{t('plan.checksFailed', { count: validation.violations.length })}</span>
           </div>
           <ul className="space-y-1 text-xs text-[#282C3F]">
             {validation.violations.map((v, i) => (
@@ -276,11 +336,23 @@ export function PlanView({
         </section>
       )}
 
-      {/* 7-Day Selector */}
+      {/* Server warnings (informational; do not block approval) */}
+      {serverWarnings.length > 0 && (
+        <section className="bg-[#FFFAEB] rounded-2xl border border-[#F79009]/40 p-4 space-y-2">
+          <div className="text-sm font-bold text-[#B54708]">{t('plan.serverChecks')}</div>
+          <ul className="space-y-1 text-xs text-[#282C3F]">
+            {serverWarnings.slice(0, 8).map((w, i) => (
+              <li key={`${w.mealSlotId}-${i}`}>• {w.message}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Day Selector */}
       <div
         className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
         role="tablist"
-        aria-label="Select day of week"
+        aria-label={t('plan.selectDay')}
       >
         {dayMeta.map((d) => {
           const dayMeals = activeMeals.filter((m) => m.dayIndex === d.idx);
@@ -288,7 +360,7 @@ export function PlanView({
             if (m.status === 'SKIPPED' || m.outcome === 'FOLLOWED_MESS') return sum;
             return sum + (catalogById.get(m.menuItemId)?.pricePaise ?? 0);
           }, 0);
-          const active = selectedDay === d.idx;
+          const active = effectiveDay === d.idx;
           return (
             <button
               key={d.idx}
@@ -311,7 +383,7 @@ export function PlanView({
                   active ? 'text-[#FC8019]' : 'text-[#171A29]'
                 }`}
               >
-                {dayCost === 0 ? 'Mess / Off' : formatInr(dayCost)}
+                {dayCost === 0 ? t('plan.messOff') : formatInr(dayCost)}
               </div>
             </button>
           );
@@ -339,7 +411,7 @@ export function PlanView({
                 }`}
               >
                 <div className="flex items-center gap-4">
-                  <DishThumb kind={item.dishKind} alt={item.name} className="w-16 h-16 sm:w-20 sm:h-20" />
+                  <DishThumb seedKey={item.seedKey ?? `menu:${item.id}`} alt={item.name} className="w-16 h-16 sm:w-20 sm:h-20" />
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2 text-xs text-[#686B78]">
                       <VegMark veg={item.veg} />
@@ -351,7 +423,7 @@ export function PlanView({
                       {item.nutrition.proteinG !== null && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums">{item.nutrition.proteinG}g protein</span>
+                          <span className="font-mono tabular-nums">{t('plan.proteinAmount', { amount: item.nutrition.proteinG })}</span>
                         </>
                       )}
                     </div>
@@ -369,12 +441,12 @@ export function PlanView({
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                   <span className="text-xs text-[#686B78]">
                     {meal.outcome === 'FOLLOWED_MESS'
-                      ? 'Hostel Mess'
+                      ? t('plan.hostelMess')
                       : meal.status === 'SKIPPED'
-                        ? 'Skipped'
+                          ? t('common.skipped')
                         : meal.useCampusSlot
-                          ? '9:30 PM Campus Slot'
-                          : 'Standard Delivery'}
+                          ? t('plan.campusSlot')
+                          : t('plan.standardDelivery')}
                   </span>
 
                   <div className="flex items-center gap-2">
@@ -384,10 +456,19 @@ export function PlanView({
                         onClick={() => onRestoreMeal(meal.id)}
                         className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[#FFF4EB] text-[#C25305] text-xs font-semibold cursor-pointer"
                       >
-                        Restore
+                        {t('plan.restore')}
                       </button>
                     ) : (
                       <>
+                        {onChangeMealTime && (
+                          <button
+                            type="button"
+                            onClick={() => setTimeFor(meal.id)}
+                            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#FC8019] text-xs font-semibold text-[#171A29] transition-colors cursor-pointer"
+                          >
+                            {t('plan.changeTime')}
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => setEditingMealId(isEditing ? null : meal.id)}
@@ -397,19 +478,28 @@ export function PlanView({
                               : 'border border-slate-200 hover:border-[#FC8019] text-[#171A29]'
                           }`}
                         >
-                          {isEditing ? 'Done' : 'Replace Dish'}
+                          {isEditing ? t('common.done') : t('common.replaceDish')}
                         </button>
                         <button
                           type="button"
                           onClick={() => onSkipMeal(meal.id)}
                           className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-medium text-[#686B78] hover:text-[#171A29] hover:bg-slate-100 cursor-pointer"
                         >
-                          Skip
+                          {t('plan.skip')}
                         </button>
                       </>
                     )}
                   </div>
                 </div>
+                {timeFor === meal.id && onChangeMealTime && (
+                  <MealTimeEditor
+                    mealLabel={t(MEAL_KEYS[meal.mealType])}
+                    currentTime={meal.targetTime}
+                    otherCount={activeMeals.filter((m) => m.mealType === meal.mealType && m.id !== meal.id && m.status !== 'SKIPPED' && m.status !== 'CANCELLED').length}
+                    onClose={() => setTimeFor(null)}
+                    onSave={(time, applyToAll) => onChangeMealTime(meal.id, time, applyToAll)}
+                  />
+                )}
               </div>
             );
           })}
@@ -421,12 +511,12 @@ export function PlanView({
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-[#171A29] capitalize">
-                  Pick {editingMeal.dayLabel} {editingMeal.mealType.toLowerCase()}
+                  {t('plan.pickMeal', { day: new Intl.DateTimeFormat(language.locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${editingMeal.istDate}T12:00:00Z`)), meal: t(MEAL_KEYS[editingMeal.mealType]) })}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setEditingMealId(null)}
-                  aria-label="Close picker"
+                  aria-label={t('plan.closePicker')}
                   className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-slate-100 flex items-center justify-center text-[#686B78] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -435,9 +525,9 @@ export function PlanView({
 
               <div className="flex items-center gap-1 p-1 bg-[#F5F6F8] rounded-xl">
                 {[
-                  { id: 'ALL' as const, label: 'All' },
-                  { id: 'SAFE_ONLY' as const, label: 'Safe Picks' },
-                  { id: 'POLICY_TEST' as const, label: 'Test Limits' },
+                  { id: 'ALL' as const, label: t('plan.allDiets') },
+                  { id: 'SAFE_ONLY' as const, label: t('plan.safePicks') },
+                  { id: 'POLICY_TEST' as const, label: t('plan.testLimits') },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -460,7 +550,7 @@ export function PlanView({
                   const overCap = item.pricePaise > persona.perMealCeilingPaise;
                   return (
                     <div key={item.id} className="py-3 flex items-center gap-3">
-                      <DishThumb kind={item.dishKind} alt={item.name} className="w-12 h-12" />
+                      <DishThumb seedKey={item.seedKey ?? `menu:${item.id}`} alt={item.name} className="w-12 h-12" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <VegMark veg={item.veg} />
@@ -485,7 +575,7 @@ export function PlanView({
                             : 'bg-[#FFF4EB] text-[#C25305] hover:bg-[#FC8019] hover:text-white transition-colors'
                         }`}
                       >
-                        {isCurrent ? 'Picked' : 'Select'}
+                        {isCurrent ? t('common.picked') : t('common.select')}
                       </button>
                     </div>
                   );
@@ -494,14 +584,14 @@ export function PlanView({
             </div>
           ) : (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold text-[#171A29]">Your Plan Guardrails</h2>
+              <h2 className="text-sm font-bold text-[#171A29]">{t('plan.guardrails')}</h2>
               <ul className="space-y-2 text-xs text-[#535665]">
-                <li>• Max {formatInr(persona.perMealCeilingPaise)} per meal and {formatInr(persona.weeklyBudgetPaise)} per week</li>
-                <li>• Same dish limited to 2 times per week for variety</li>
-                <li>• Allergens and diet conflicts are blocked automatically</li>
+                <li>• {t('plan.maxPerMeal', { mealCap: formatInr(persona.perMealCeilingPaise), weeklyCap: formatInr(persona.weeklyBudgetPaise) })}</li>
+                <li>• {t('plan.repeatLimit')}</li>
+                <li>• {t('plan.allergyGuard')}</li>
               </ul>
               <p className="text-xs text-[#686B78] pt-2 border-t border-slate-100">
-                Tap <strong>Replace Dish</strong> on any meal to swap dishes or test budget and allergy blocks.
+                {t('plan.replaceTip')}
               </p>
             </div>
           )}

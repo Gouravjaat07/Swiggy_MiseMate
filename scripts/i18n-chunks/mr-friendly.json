@@ -1,0 +1,17 @@
+{
+    "plan.draft": "तुमचा जेवण प्लॅन",
+    "plan.saved": "तुमचा सक्रिय जेवण प्लॅन",
+    "plan.draftChanges": "{count} न जतन केलेले बदल · {amount}",
+    "plan.noChanges": "न जतन केलेले बदल नाहीत",
+    "plan.approveVersion": "जतन करून सक्रिय करा",
+    "toast.draftReady": "जेवण प्लॅन तयार — तपासा आणि जतन करा",
+    "toast.draftDiscarded": "बदल टाकले — सक्रिय प्लॅन परत आला",
+    "plan.approve": "जतन करून सक्रिय करा",
+    "plan.discard": "बदल टाका",
+    "plan.discardButton": "बदल टाका",
+    "plan.validate": "माझा जेवण प्लॅन तपासा",
+    "plan.draftValid": "बजेट, डाएट आणि अ‍ॅलर्जी तपासणी पास. तयार झाल्यावर जतन करून सक्रिय करा.",
+    "plan.draftInvalid": "जतन करण्यापूर्वी खालच्या त्रुटी सोडवा.",
+    "plan.approving": "जतन होत आहे…",
+    "toast.planApproved": "तुमचा जेवण प्लॅन आता सक्रिय आहे."
+}

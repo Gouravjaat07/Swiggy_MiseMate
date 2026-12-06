@@ -1,0 +1,13 @@
+{
+    "nav.home": "Ghar",
+    "nav.plan": "Meal Plan",
+    "home.couponReady": "₹40 ka coupon ready",
+    "home.month": "mahina",
+    "nutrition.friedMeals": "Fried Food",
+    "nutrition.dailyProtein": "Roz ka Protein",
+    "nutrition.proteinGoal": "Target: {amount}g/roz",
+    "nutrition.suggestedSwaps": "Suggested badlav",
+    "streak.missed": "Miss hua",
+    "rewards.day": "Din {count}",
+    "rewards.dismissed": "Hataya gaya"
+}

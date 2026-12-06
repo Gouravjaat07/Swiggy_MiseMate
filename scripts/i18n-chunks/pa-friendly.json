@@ -1,0 +1,17 @@
+{
+    "plan.draft": "ਤੁਹਾਡੀ ਖਾਣੇ ਦੀ ਯੋਜਨਾ",
+    "plan.saved": "ਤੁਹਾਡੀ ਚਾਲੂ ਖਾਣੇ ਦੀ ਯੋਜਨਾ",
+    "plan.draftChanges": "{count} ਬਿਨਾਂ-ਸੇਵ ਬਦਲਾਅ · {amount}",
+    "plan.noChanges": "ਕੋਈ ਬਿਨਾਂ-ਸੇਵ ਬਦਲਾਅ ਨਹੀਂ",
+    "plan.approveVersion": "ਸੇਵ ਕਰਕੇ ਚਾਲੂ ਕਰੋ",
+    "toast.draftReady": "ਖਾਣੇ ਦੀ ਯੋਜਨਾ ਤਿਆਰ — ਜਾਂਚੋ ਅਤੇ ਸੇਵ ਕਰੋ",
+    "toast.draftDiscarded": "ਬਦਲਾਅ ਹਟਾਏ — ਚਾਲੂ ਯੋਜਨਾ ਵਾਪਸ ਆਈ",
+    "plan.approve": "ਸੇਵ ਕਰਕੇ ਚਾਲੂ ਕਰੋ",
+    "plan.discard": "ਬਦਲਾਅ ਹਟਾਓ",
+    "plan.discardButton": "ਬਦਲਾਅ ਹਟਾਓ",
+    "plan.validate": "ਮੇਰੀ ਖਾਣੇ ਦੀ ਯੋਜਨਾ ਜਾਂਚੋ",
+    "plan.draftValid": "ਬਜਟ, ਡਾਇਟ ਅਤੇ ਐਲਰਜੀ ਜਾਂਚ ਪਾਸ। ਤਿਆਰ ਹੋਣ 'ਤੇ ਸੇਵ ਕਰਕੇ ਚਾਲੂ ਕਰੋ।",
+    "plan.draftInvalid": "ਸੇਵ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਹੇਠਲੀਆਂ ਸਮੱਸਿਆਵਾਂ ਠੀਕ ਕਰੋ।",
+    "plan.approving": "ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ…",
+    "toast.planApproved": "ਤੁਹਾਡੀ ਖਾਣੇ ਦੀ ਯੋਜਨਾ ਹੁਣ ਚਾਲੂ ਹੈ।"
+}

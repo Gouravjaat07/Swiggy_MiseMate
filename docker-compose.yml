@@ -1,0 +1,70 @@
+# Local production-parity stack: same image, web + worker + disposable Mongo.
+# Usage:
+#   docker compose build
+#   docker compose up -d mongo
+#   MONGODB_URI=mongodb://127.0.0.1:27018/parity?directConnection=true \
+#     MONGODB_DB_NAME=parity CATALOG_SEED_TARGET=parity CATALOG_SEED_CONFIRM=I-UNDERSTAND \
+#     npm run seed:catalog:deploy
+#   docker compose up -d web worker
+# Atlas (staging/prod) replaces the mongo service; nothing else changes.
+name: misemate-parity
+
+services:
+  mongo:
+    image: mongo:7
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27018:27017"
+    volumes:
+      - parity-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1})"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build: .
+    command: ["node", "server.mjs"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      MONGODB_URI: mongodb://mongo:27017/parity?directConnection=true&replicaSet=rs0
+      MONGODB_DB_NAME: parity
+      SESSION_SECRET: parity-only-not-a-real-secret-min-32-chars
+      APP_ORIGIN: http://127.0.0.1:3001
+      CORS_ORIGINS: http://127.0.0.1:3001
+      COOKIE_SECURE: "false"
+      LOG_LEVEL: info
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build: .
+    command: ["node", "server/jobs/worker.mjs"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/parity?directConnection=true&replicaSet=rs0
+      MONGODB_DB_NAME: parity
+      SESSION_SECRET: parity-only-not-a-real-secret-min-32-chars
+      WORKER_ENABLED: "true"
+      WORKER_POLL_INTERVAL_MS: "3000"
+      WORKER_CONCURRENCY: "5"
+      WORKER_LEASE_MS: "30000"
+      WORKER_MAX_ATTEMPTS: "8"
+      MOCK_PAYMENT_DEFAULT_SCENARIO: PENDING
+      LOG_LEVEL: info
+
+volumes:
+  parity-mongo:

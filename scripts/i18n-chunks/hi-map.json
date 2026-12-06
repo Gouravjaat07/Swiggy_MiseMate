@@ -1,0 +1,10 @@
+{
+    "track.recenter": "कूरियर पर लाएँ",
+    "track.fitRoute": "रूट दिखाएँ",
+    "track.fullscreen": "पूरी स्क्रीन",
+    "track.demoCourier": "डेमो डिलीवरी साथी — नकली",
+    "track.demoRoute": "डेमो रूट — सड़क-सटीक नहीं",
+    "track.mapUnavailable": "नक्शा अभी उपलब्ध नहीं है।",
+    "track.demoDestination": "डेमो मंज़िल (कैंपस क्षेत्र)",
+    "track.tilesDown": "नक्शे की टाइलें लोड नहीं हो रहीं। कनेक्शन जाँचें।"
+}

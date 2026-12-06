@@ -1,0 +1,5 @@
+{
+    "cart.removeRestaurant": "உணவகத்தை நீக்கு",
+    "cart.removeRestaurantTitle": "{name} பொருட்களை நீக்கவா?",
+    "cart.removeRestaurantBody": "இதனால் {name} அனைத்துப் பொருட்களும் நீங்கும்."
+}

@@ -1,0 +1,17 @@
+{
+    "plan.draft": "आपका मील प्लान",
+    "plan.saved": "आपका चालू मील प्लान",
+    "plan.draftChanges": "{count} बिना-सेव बदलाव · {amount}",
+    "plan.noChanges": "कोई बिना-सेव बदलाव नहीं",
+    "plan.approveVersion": "सेव करके चालू करें",
+    "toast.draftReady": "मील प्लान तैयार — जाँचें और सेव करें",
+    "toast.draftDiscarded": "बदलाव हटाए — चालू प्लान वापस आया",
+    "plan.approve": "सेव करके चालू करें",
+    "plan.discard": "बदलाव हटाएँ",
+    "plan.discardButton": "बदलाव हटाएँ",
+    "plan.validate": "मेरा मील प्लान जाँचें",
+    "plan.draftValid": "बजट, डाइट और एलर्जी जाँच ठीक। तैयार होने पर सेव करके चालू करें।",
+    "plan.draftInvalid": "सेव करने से पहले नीचे की समस्याएँ ठीक करें।",
+    "plan.approving": "सेव हो रहा है…",
+    "toast.planApproved": "आपका मील प्लान अब चालू है।"
+}

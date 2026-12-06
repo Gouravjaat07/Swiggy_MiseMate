@@ -1,0 +1,7 @@
+{
+    "plan.changeTime": "Change time",
+    "plan.pickTime": "Choose meal time",
+    "plan.applyToAll": "Apply this time to every {meal} in this plan ({count} more)",
+    "plan.timeSaved": "Meal time saved.",
+    "plan.timeInvalid": "Enter a valid time."
+}

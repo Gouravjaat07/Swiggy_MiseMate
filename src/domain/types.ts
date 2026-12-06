@@ -110,6 +110,7 @@ export interface MenuItem {
   rating: number;
   nutrition: NutritionFact;
   dishKind: 'dosa' | 'thali' | 'bowl' | 'wrap' | 'biryani' | 'sandwich' | 'wok' | 'idli' | 'roti';
+  seedKey?: string;
 }
 
 export interface StudentPersona {

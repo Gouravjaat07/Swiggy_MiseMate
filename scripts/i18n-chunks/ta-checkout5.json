@@ -1,0 +1,4 @@
+{
+    "checkout.slotMismatch": "இந்தப் பொருட்கள் தேர்ந்த நேரத்தில் கிடைக்காது: {items}",
+    "success.groupOrders": "{count} உணவக ஆர்டர்கள் உறுதி"
+}

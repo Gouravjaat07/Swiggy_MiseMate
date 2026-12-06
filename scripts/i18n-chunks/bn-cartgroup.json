@@ -1,0 +1,5 @@
+{
+    "cart.removeRestaurant": "রেস্তোরাঁ সরান",
+    "cart.removeRestaurantTitle": "{name}-এর জিনিস সরাবেন?",
+    "cart.removeRestaurantBody": "এতে {name}-এর প্রতিটি জিনিস সরে যাবে।"
+}

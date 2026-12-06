@@ -1,0 +1,5 @@
+{
+    "cart.removeRestaurant": "Remove restaurant",
+    "cart.removeRestaurantTitle": "Remove {name} items?",
+    "cart.removeRestaurantBody": "This removes every item from {name}."
+}

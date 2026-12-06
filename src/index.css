@@ -33,6 +33,61 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Interactive elements always show affordance; static content never does. */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+a[href],
+summary,
+select:not(:disabled),
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+input[type='date']:not(:disabled),
+input[type='file']:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'],
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid #FC8019;
+  outline-offset: 2px;
+}
+
+@keyframes shellprogress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-safe\:animate-\[pop_0\.4s_ease-out\] {
+    animation: none;
+  }
+}
+
 /* Hide scrollbars cleanly for horizontal mobile date carousels */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

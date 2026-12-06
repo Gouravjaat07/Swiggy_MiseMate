@@ -1,0 +1,17 @@
+{
+    "plan.draft": "Tumhara meal plan",
+    "plan.saved": "Tumhara active meal plan",
+    "plan.draftChanges": "{count} unsaved badlav · {amount}",
+    "plan.noChanges": "Koi unsaved badlav nahi",
+    "plan.approveVersion": "Save karke chalu karo",
+    "toast.draftReady": "Meal plan ready — check karke save karo",
+    "toast.draftDiscarded": "Badlav hataye — active plan wapas aaya",
+    "plan.approve": "Save karke chalu karo",
+    "plan.discard": "Badlav hatao",
+    "plan.discardButton": "Badlav hatao",
+    "plan.validate": "Mera meal plan check karo",
+    "plan.draftValid": "Budget, diet aur allergy checks pass. Ready hone par save karke chalu karo.",
+    "plan.draftInvalid": "Save karne se pehle neeche wali problems fix karo.",
+    "plan.approving": "Save ho raha hai…",
+    "toast.planApproved": "Tumhara meal plan ab active hai."
+}

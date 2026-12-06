@@ -842,7 +842,7 @@ export const REWARD_MILESTONES: RewardMilestone[] = [
   {
     days: 7,
     rewardType: 'COUPON',
-    title: '₹40 Off SmartPlan Order',
+    title: '₹40 Off Swiggy MiseMate Order',
     subtitle: 'Single-use coupon · Min order ₹120 · Valid 14 days · Non-stackable',
     couponCode: 'SMART7-40OFF',
     discountPaise: 4000,

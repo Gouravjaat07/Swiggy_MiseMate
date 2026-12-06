@@ -1,0 +1,7 @@
+{
+    "plan.changeTime": "Time badlo",
+    "plan.pickTime": "Meal ka time chuno",
+    "plan.applyToAll": "Is plan ke har {meal} par ye time lagao ({count} aur)",
+    "plan.timeSaved": "Meal ka time save hua.",
+    "plan.timeInvalid": "Sahi time daalo."
+}

@@ -1,0 +1,7 @@
+{
+    "plan.changeTime": "समय बदलें",
+    "plan.pickTime": "खाने का समय चुनें",
+    "plan.applyToAll": "इस प्लान में हर {meal} पर यह समय लगाएँ ({count} और)",
+    "plan.timeSaved": "खाने का समय सेव हुआ।",
+    "plan.timeInvalid": "सही समय डालें।"
+}

@@ -1,0 +1,5 @@
+{
+    "cart.removeRestaurant": "रेस्तराँ हटाएँ",
+    "cart.removeRestaurantTitle": "{name} की चीज़ें हटाएँ?",
+    "cart.removeRestaurantBody": "इससे {name} की हर चीज़ हट जाएगी।"
+}
