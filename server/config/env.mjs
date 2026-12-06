@@ -82,6 +82,7 @@ export function loadConfig(env = process.env) {
     workerLeaseMs: Math.min(Math.max(asInt(env.WORKER_LEASE_MS, 30000) || 30000, 5000), 300000),
     workerMaxAttempts: Math.min(Math.max(asInt(env.WORKER_MAX_ATTEMPTS, 8) || 8, 1), 25),
     workerTriggerSecret: env.WORKER_TRIGGER_SECRET || '',
+    workerTriggerBatchLimit: Math.min(Math.max(asInt(env.WORKER_TRIGGER_BATCH_LIMIT, 2) || 2, 1), 8),
     mockPaymentScenario: ['SUCCESS', 'FAILURE', 'PENDING'].includes(env.MOCK_PAYMENT_DEFAULT_SCENARIO)
       ? env.MOCK_PAYMENT_DEFAULT_SCENARIO : 'PENDING',
     autoOrderMaxDaysAhead: Math.min(Math.max(asInt(env.AUTO_ORDER_MAX_DAYS_AHEAD, 30) || 30, 1), 90),
