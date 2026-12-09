@@ -14,8 +14,6 @@
 **Live application:** <https://swiggy-misemate.vercel.app/>  
 **Backend health:** <https://swiggy-misemate-api.onrender.com/healthz>
 
-> **Project disclaimer:** Swiggy MiseMate is an independent student prototype/concept created for the Food for Thought Challenge 2.0. It is not an officially launched, endorsed or approved Swiggy product. Payment, mandate, order-provider and fulfilment outcomes in the current application are explicitly simulated. No real money is moved and no live Swiggy or restaurant ordering account is connected.
-
 ---
 
 ## Contents
