@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Swiggy MiseMate",
+    "slug": "swiggy-misemate",
+    "scheme": "swiggymisemate",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/misemate-icon.png",
+    "android": {
+      "package": "com.teamprime.swiggymisemate",
+      "versionCode": 1,
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "backgroundColor": "#FC8019",
+        "foregroundImage": "./assets/misemate-icon.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/misemate-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF9F3"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

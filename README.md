@@ -1261,6 +1261,10 @@ The complete variable template is available in [`.env.example`](.env.example).
 | `npm run verify:catalog` | Verify production catalogue parity (read-only) |
 | `npm run smoke:prod` | Run production smoke checks against a disposable environment |
 
+### Native Android app
+
+An Expo/React Native application is developed independently in [`mobile/`](./mobile/). It keeps the Vite frontend and Express backend unchanged. See [`mobile/README.md`](./mobile/README.md) for setup, preview APK build instructions and the current implementation scope; [`mobile/FEATURE_PARITY.md`](./mobile/FEATURE_PARITY.md) tracks outstanding parity work.
+
 ### CI pipeline
 
 The GitHub Actions CI workflow runs dependency installation, application tests, worker tests, API contract tests, TypeScript type-checking and the production build on pushes and pull requests to `main`.
@@ -1274,6 +1278,7 @@ Swiggy_MiseMate/
 ├── api/                              # Vercel serverless translation endpoint
 ├── public/                           # Public static assets
 ├── scripts/                          # Indexing, seed, verification and maintenance scripts
+├── mobile/                           # Separate Expo/React Native Android application
 ├── server/
 │   ├── app.mjs                       # Express app and middleware composition
 │   ├── index.mjs                     # API startup and MongoDB connection
