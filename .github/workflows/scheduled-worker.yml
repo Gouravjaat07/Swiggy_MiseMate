@@ -32,7 +32,7 @@ jobs:
           fi
 
           curl \
-            --fail-with-body \
+            --fail \
             --silent \
             --show-error \
             --request POST \
@@ -40,8 +40,8 @@ jobs:
             --header "Accept: application/json" \
             --connect-timeout 30 \
             --max-time 270 \
-            --retry 3 \
-            --retry-delay 10 \
+            --retry 5 \
+            --retry-delay 30 \
             --retry-max-time 240 \
             --retry-all-errors \
             "https://swiggy-misemate-api.onrender.com/internal/worker/run"
