@@ -18,7 +18,7 @@ concurrency:
 jobs:
   process-due-work:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Trigger one bounded worker batch on Render
         env:
@@ -40,8 +40,8 @@ jobs:
             --header "Accept: application/json" \
             --connect-timeout 30 \
             --max-time 270 \
-            --retry 5 \
+            --retry 8 \
             --retry-delay 30 \
-            --retry-max-time 240 \
+            --retry-max-time 270 \
             --retry-all-errors \
             "https://swiggy-misemate-api.onrender.com/internal/worker/run"
